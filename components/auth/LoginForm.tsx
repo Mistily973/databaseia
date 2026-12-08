@@ -32,7 +32,7 @@ export default function LoginForm() {
   } | null>(null);
 
   const [isSuccess, setIsSuccess] = useState(false);
-  const completeSignIn = useCallback(() => router.replace("/"), [router]);
+  const completeSignIn = useCallback(() => router.replace("/dashboard"), [router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

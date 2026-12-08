@@ -18,6 +18,7 @@ export default function Navbar() {
         </ul>
 
         <div className="flex items-center gap-5">
+          <Link href="/dashboard" className="nav-link hidden sm:block">Dashboard</Link>
           <Link href="/login" className="nav-link hidden sm:block">Iniciar sesión</Link>
           <Button href="#precios" size="sm">Empezar gratis</Button>
         </div>
