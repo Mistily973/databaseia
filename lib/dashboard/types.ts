@@ -10,6 +10,7 @@ export interface DashboardUser {
   email: string;
   company: string;
   isDemo?: boolean;
+  isAdmin?: boolean;
 }
 
 export type ColumnType = "TEXT" | "NUMBER" | "DATE" | "BOOLEAN";
@@ -29,6 +30,7 @@ export interface DatabaseTable {
   rowCount: number;
   columns: Column[];
   rows: Record<string, string>[];
+  rowIds?: string[];
 }
 
 export interface ChatMessage {

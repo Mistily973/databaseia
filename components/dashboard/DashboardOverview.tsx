@@ -15,7 +15,10 @@ interface DashboardOverviewProps {
   onNav: (view: DashboardViewId) => void;
   onSelectTable: (table: DatabaseTable) => void;
   onDeleteTable: (tableId: string) => void;
-  onResetDemo: () => void;
+  onLoadExamples: () => void;
+  examplesPending: boolean;
+  loadingExamples: boolean;
+  puedeEliminar: boolean;
 }
 
 export default function DashboardOverview({
@@ -26,7 +29,10 @@ export default function DashboardOverview({
   onNav,
   onSelectTable,
   onDeleteTable,
-  onResetDemo,
+  onLoadExamples,
+  examplesPending,
+  loadingExamples,
+  puedeEliminar,
 }: DashboardOverviewProps) {
   const totalRows = tables.reduce((a, t) => a + t.rowCount, 0);
 
@@ -61,13 +67,6 @@ export default function DashboardOverview({
             Hola, {user.name.split(" ")[0]} 👋
           </h1>
         </div>
-        <button
-          type="button"
-          onClick={onResetDemo}
-          className="text-xs text-[#5c7a45] hover:text-[#1e3d0e] underline cursor-pointer"
-        >
-          Restaurar datos demo
-        </button>
       </div>
 
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
@@ -89,16 +88,39 @@ export default function DashboardOverview({
         <h2 className="text-base font-bold text-[#1e3d0e]">
           Mis bases de datos
         </h2>
+        <div className="flex items-center gap-2">
+          {examplesPending && (
+            <DashboardButton
+              variant="secondary"
+              onClick={onLoadExamples}
+              disabled={loadingExamples}
+            >
+              {loadingExamples ? "Cargando…" : "✨ Cargar tablas de ejemplo"}
+            </DashboardButton>
+          )}
+          <DashboardButton variant="primary" onClick={() => onNav("upload")}>
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path
+                d="M7 1v12M1 7h12"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              />
+            </svg>
+            Subir Excel
+          </DashboardButton>
+        </div>
+      </div>
+      <div className="flex justify-center gap-2">
         <DashboardButton variant="primary" onClick={() => onNav("upload")}>
-          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
-            <path
-              d="M7 1v12M1 7h12"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-            />
-          </svg>
-          Subir Excel
+          Subir archivo
+        </DashboardButton>
+        <DashboardButton
+          variant="secondary"
+          onClick={onLoadExamples}
+          disabled={loadingExamples}
+        >
+          {loadingExamples ? "Cargando…" : "✨ Cargar tablas de ejemplo"}
         </DashboardButton>
       </div>
 
@@ -173,18 +195,20 @@ export default function DashboardOverview({
                 >
                   Ver →
                 </DashboardButton>
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    onDeleteTable(t.id);
-                  }}
-                  title="Eliminar base de datos"
-                  aria-label={`Eliminar ${t.name}`}
-                  className="p-1.5 rounded-lg text-[#8fad78] hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
-                >
-                  🗑️
-                </button>
+                {puedeEliminar && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onDeleteTable(t.id);
+                    }}
+                    title="Eliminar base de datos"
+                    aria-label={`Eliminar ${t.name}`}
+                    className="p-1.5 rounded-lg text-[#8fad78] hover:text-red-600 hover:bg-red-50 transition-colors cursor-pointer"
+                  >
+                    🗑️
+                  </button>
+                )}
               </div>
             </div>
           ))}

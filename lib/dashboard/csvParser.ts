@@ -90,9 +90,15 @@ export function parseCsvContent(content: string): ParsedTableResult | null {
 
   const delimiter = detectDelimiter(lines[0]);
   const rawHeaders = parseLine(lines[0], delimiter);
+  const usados = new Map<string, number>();
   const headers = rawHeaders.map((h, idx) => {
-    const clean = h.replace(/\s+/g, "_").replace(/[^a-zA-Z0-9_áéíóúÁÉÍÓÚñÑ]/g, "");
-    return clean || `Columna_${idx + 1}`;
+    const clean = h
+      .replace(/\s+/g, "_")
+      .replace(/[^a-zA-Z0-9_áéíóúÁÉÍÓÚñÑ]/g, "");
+    const base = clean || `Columna_${idx + 1}`;
+    const veces = (usados.get(base) ?? 0) + 1;
+    usados.set(base, veces);
+    return veces === 1 ? base : `${base}_${veces}`; // Nombre, Nombre_2, ...
   });
 
   const rows: Record<string, string>[] = [];

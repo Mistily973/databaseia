@@ -3,9 +3,13 @@
 import { useCallback, useRef, useState } from "react";
 import DashboardButton from "./DashboardButton";
 import DashboardInput from "./DashboardInput";
-import { parseCsvContent, type ParsedTableResult } from "@/lib/dashboard/csvParser";
+import {
+  parseCsvContent,
+  type ParsedTableResult,
+} from "@/lib/dashboard/csvParser";
 import { TYPE_BADGE, TYPE_ICON, TYPE_LABEL } from "@/lib/dashboard/demoData";
 import type { DatabaseTable } from "@/lib/dashboard/types";
+import { leerExcelComoCsv } from "@/lib/dashboard/excelReader";
 
 const SAMPLE_CSV = `ID_Proveedor,Nombre_Proveedor,Categoría,Ciudad,Pedidos_Mes,Monto_Mensual,Activo
 501,TechSupply SA,Electrónica,CDMX,18,145000.00,Sí
@@ -53,6 +57,10 @@ export default function UploadView({ onUpload }: UploadViewProps) {
     [],
   );
 
+  const MAX_BYTES = 10 * 1024 * 1024;
+  const MAX_FILAS = 5000;
+  const MAX_COLUMNAS = 100;
+
   const handleFile = async (file: File) => {
     setErrorMsg(null);
 
@@ -62,24 +70,48 @@ export default function UploadView({ onUpload }: UploadViewProps) {
       );
       return;
     }
-
-    if (file.name.match(/\.(csv|tsv)$/i)) {
-      const text = await file.text();
-      const result = parseCsvContent(text);
-      if (!result) {
-        setErrorMsg(
-          "No pudimos leer columnas y filas válidas en este archivo CSV. Verifica que tenga encabezados en la primera fila.",
-        );
-        return;
-      }
-      runAnalysis(file.name, result, false);
+    if (file.size === 0) {
+      setErrorMsg("El archivo está vacío.");
+      return;
+    }
+    if (file.size > MAX_BYTES) {
+      setErrorMsg("El archivo pesa más de 10 MB.");
       return;
     }
 
-    // Binary .xlsx / .xls fallback without external sheetjs dependency
-    const sampleFallback = parseCsvContent(SAMPLE_CSV);
-    if (sampleFallback) {
-      runAnalysis(file.name, sampleFallback, true);
+    try {
+      const esTexto = /\.(csv|tsv)$/i.test(file.name);
+      const contenido = esTexto
+        ? await file.text()
+        : await leerExcelComoCsv(file);
+
+      const result = parseCsvContent(contenido);
+      if (!result) {
+        setErrorMsg(
+          "No pudimos leer columnas y filas válidas. Verifica que tenga encabezados en la primera fila y al menos un registro.",
+        );
+        return;
+      }
+      if (result.rows.length > MAX_FILAS) {
+        setErrorMsg(
+          `El archivo tiene ${result.rows.length} filas y el máximo es ${MAX_FILAS}.`,
+        );
+        return;
+      }
+      if (result.columns.length > MAX_COLUMNAS) {
+        setErrorMsg(
+          `El archivo tiene ${result.columns.length} columnas y el máximo es ${MAX_COLUMNAS}.`,
+        );
+        return;
+      }
+
+      runAnalysis(file.name, result, false);
+    } catch (e) {
+      setErrorMsg(
+        e instanceof Error && e.message.startsWith("El archivo no tiene")
+          ? e.message
+          : "No pudimos leer el archivo. Revisa que no esté dañado ni protegido con contraseña.",
+      );
     }
   };
 
@@ -240,9 +272,10 @@ export default function UploadView({ onUpload }: UploadViewProps) {
 
           {isFallbackTemplate && (
             <div className="mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
-              Para archivos binarios <code>.xlsx/.xls</code> en modo navegador se
-              cargó una estructura de ejemplo editable. Si exportas tu hoja como{" "}
-              <strong>.csv</strong>, leeremos tus filas reales automáticamente.
+              Para archivos binarios <code>.xlsx/.xls</code> en modo navegador
+              se cargó una estructura de ejemplo editable. Si exportas tu hoja
+              como <strong>.csv</strong>, leeremos tus filas reales
+              automáticamente.
             </div>
           )}
 

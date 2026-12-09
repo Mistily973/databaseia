@@ -168,10 +168,13 @@ export default function Sidebar({
           <div className="flex-1 min-w-0">
             <p className="text-xs font-semibold text-[#1e3d0e] truncate">
               {user.name}
+              {user.isAdmin && (
+                <span className="ml-1.5 rounded-full border border-[#c5e1a5] bg-[#eef7e4] px-1.5 py-0.5 text-[9px] font-bold uppercase text-[#4a8c2a]">
+                  Admin
+                </span>
+              )}
             </p>
-            <p className="text-[10px] text-[#8fad78] truncate">
-              {user.company}
-            </p>
+            <p className="text-[10px] text-[#8fad78] truncate">{user.email}</p>
           </div>
         </div>
 
