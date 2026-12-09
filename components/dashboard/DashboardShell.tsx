@@ -449,6 +449,7 @@ export default function DashboardShell() {
               onAddRow={handleAddRow}
               onEditRow={handleEditRow}
               onDeleteRow={handleDeleteRow}
+              puedeEliminar={user.isAdmin === true}
             />
           )}
 
